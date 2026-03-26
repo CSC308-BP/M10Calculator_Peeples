@@ -12,22 +12,29 @@ class ViewController: UIViewController {
     @IBOutlet weak var operand1TextField: UITextField!
     @IBOutlet weak var operand2TextField: UITextField!
     @IBOutlet weak var selectOperator: UIButton!
+    
+    var selectedOperator: Operator?
+    
     @IBAction func operatorButton(_ sender: Any) {
         let actionSheet = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
         let plusAction = UIAlertAction(title: "+", style: .default) { _ in
             self.selectOperator.setTitle("+", for: .normal)
+            self.selectedOperator = .add
         }
         actionSheet.addAction(plusAction)
         let minusAction = UIAlertAction(title: "-", style: .default) { _ in
             self.selectOperator.setTitle("-", for: .normal)
+            self.selectedOperator = .subtract
         }
         actionSheet.addAction(minusAction)
         let multiplyAction = UIAlertAction(title: "*", style: .default) { _ in
             self.selectOperator.setTitle("*", for: .normal)
+            self.selectedOperator = .multiply
         }
         actionSheet.addAction(multiplyAction)
         let divideAction = UIAlertAction(title: "/", style: .default) { _ in
             self.selectOperator.setTitle("/", for: .normal)
+            self.selectedOperator = .divide
         }
         actionSheet.addAction(divideAction)
         let cancelAction = UIAlertAction(title: "Cancel", style: .cancel)
@@ -49,18 +56,18 @@ class ViewController: UIViewController {
         
         
         guard let op1 = operand1TextField.text, let a = Int(op1) else {
-            
+            operand1TextField.becomeFirstResponder()
             showAlert(message: "Please enter a valid number")
             
           return
         }
         guard let op2 = operand2TextField.text, let b = Int(op2) else {
-            
+            operand2TextField.becomeFirstResponder()
             showAlert(message: "Please enter a valid number")
             
            return
         }
-        guard let op = selectOperator.title(for: .normal), op != "?" else {
+        guard let op = selectedOperator else {
             
             showAlert(message: "Please select an operator")
             
@@ -70,22 +77,27 @@ class ViewController: UIViewController {
         var result: Int? = nil
         
         switch op {
-        case "+":
+        case .add:
             result = a + b
-        case "-":
+        case .subtract:
             result = a - b
-        case "*":
+        case .multiply:
             result = a * b
-        case "/":
+        case .divide:
             result = a / b
-        default:
-            print("Invalid Operator")
         }
         
         guard let result = result else {
             return
         }
         resultLabel.text = "\(result)"
+        
+        if operand1TextField.isFirstResponder {
+            operand1TextField.resignFirstResponder()
+        }
+        else {
+            operand2TextField.resignFirstResponder()
+        }
         
         
         /*
@@ -109,6 +121,8 @@ class ViewController: UIViewController {
             print("Invalid Operator")
         }
         */
+        
+        
     }
     
     override func viewDidLoad() {
@@ -116,6 +130,10 @@ class ViewController: UIViewController {
         // Do any additional setup after loading the view.
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        operand1TextField.becomeFirstResponder()
+    }
 
 }
 
