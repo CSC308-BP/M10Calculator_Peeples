@@ -139,3 +139,16 @@ class ViewController: UIViewController {
 
 // command + B to build
 // command + R to run
+
+extension ViewController: UITextFieldDelegate {
+    func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+        guard !string.isEmpty else {
+            return true
+        }
+        
+        guard let text = Int(string) else {
+            return false
+        }
+        return true
+    }
+}
